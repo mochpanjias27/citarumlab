@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CitarumLab prototipe sungai 3D</title>
+<meta name="claude:search" content="Prototipe adegan sungai 3D bertema pagi cerah untuk media belajar ekosistem. Pengguna menggeser tuas pemilahan sampah, river cleanup, kepadatan permukiman, dan toksisitas mikroplastik, lalu melihat ikan, plankton, sampah, dan mikroplastik berubah sesuai model persamaan diferensial. Mirip simulator ekosistem interaktif atau laboratorium virtual sungai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef8fd;--ink:#0f2a3a;--soft:#4b6574;--card:rgba(255,255,255,.9);--line:#d5e6ef;--green:#2fa84f;--blue:#1e6fd9;--yellow:#f4b400;--pink:#e64980;--orange:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:28px;color:var(--blue)}
+header h1 span{color:var(--green)}
+header p{margin:0;color:var(--soft);font-size:14px}
+header .tag{margin-left:auto;font-size:13px;color:var(--soft)}
+</style>
+<header>
+  <h1>Citarum<span>Lab</span></h1>
+  <p>Prototipe adegan sungai 3D · Riset RKIIP Unpad × SatuBumi</p>
+  <span class="tag">Seret untuk memutar · gulir untuk memperbesar · klik stasiun</span>
+</header>
+
+<style>
+main{position:relative}
+.stage{position:relative;height:calc(100vh - 62px);min-height:560px;background:linear-gradient(#bfe4fb,#f3fbff)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:16px}
+.panel{position:absolute;background:var(--card);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 8px 30px rgba(15,42,58,.12);padding:16px}
+#left{left:16px;top:16px;width:300px}
+#right{right:16px;top:16px;width:300px}
+.panel h2{font-size:20px;margin-bottom:10px}
+.sl{margin-bottom:12px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.sl label b{color:var(--blue);font-weight:700}
+.sl small{display:block;color:var(--soft);font-size:13px}
+input[type=range]{width:100%;height:32px;accent-color:var(--green);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.btns button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer;flex:1 1 auto}
+.btns button.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btns button.warn{background:#fff4d6;border-color:#f5d27a}
+.big{font-size:64px}
+.iks{display:flex;align-items:flex-end;gap:12px}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:10px}
+#msg{margin:8px 0 10px;font-size:14px}
+#chart{width:100%;height:120px;display:block}
+.yr{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;margin-top:6px}
+#note{position:absolute;left:16px;bottom:14px;max-width:420px;font-size:13px;color:var(--soft);background:rgba(255,255,255,.75);padding:6px 10px;border-radius:8px}
+.lab{position:absolute;left:0;top:0;pointer-events:none;background:rgba(255,255,255,.94);border-radius:10px;padding:5px 9px 6px;font-size:13px;line-height:1.25;box-shadow:0 4px 14px rgba(15,42,58,.15);white-space:nowrap;transform:translate(-50%,-100%)}
+.lab b{display:block;font-size:13px}
+.lab i{display:block;height:4px;border-radius:2px;margin-top:4px;background:#e6eef3}
+.lab i s{display:block;height:100%;border-radius:2px}
+#info{left:50%;bottom:16px;transform:translateX(-50%);width:min(460px,calc(100% - 32px));display:none}
+#info h2{font-size:19px}
+#info p{margin:6px 0 0;font-size:14px}
+#info button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft)}
+@media(max-width:860px){
+ .stage{height:64vh;min-height:420px}
+ .panel{position:static;width:auto!important;margin:12px 16px;box-shadow:none;border-color:var(--line)}
+ #info{position:absolute;margin:0}
+ #note{position:static;margin:0 16px 20px;max-width:none}
+ .lab{font-size:11px;padding:3px 6px}.lab b{font-size:11px}.lab i{display:none}
+ header .tag{margin-left:0}
+}
+</style>
+<main>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="Scene 3D sungai Citarum dengan stasiun ekosistem mengapung"></canvas>
+  <div id="load">Memuat scene 3D…</div>
+  <div id="labels"></div>
+  <section class="panel" id="info" aria-live="polite"><button id="xinfo" aria-label="Tutup">×</button><h2 id="ih"></h2><p id="ip"></p></section>
+</div>
+
+<section class="panel" id="left" aria-label="Tuas aksi">
+  <h2>Tuas aksi</h2>
+  <div class="sl"><label for="s">Warga yang memilah sampah <b id="vs"></b></label><input id="s" type="range" min="0" max="1" step="0.01" value="0.3"><small>σ · metode Pilah SatuBumi</small></div>
+  <div class="sl"><label for="g">Intensitas river cleanup <b id="vg"></b></label><input id="g" type="range" min="0" max="1.2" step="0.01" value="0.3"><small>γ · laju pengangkatan sampah</small></div>
+  <div class="sl"><label for="L">Kepadatan permukiman <b id="vL"></b></label><input id="L" type="range" min="0.4" max="2" step="0.01" value="1"><small>Λ · sampah yang masuk ke sungai</small></div>
+  <div class="sl"><label for="mu">Toksisitas mikroplastik <b id="vmu"></b></label><input id="mu" type="range" min="0.1" max="0.6" step="0.01" value="0.3"><small>μ · kematian tambahan ikan</small></div>
+  <div class="btns">
+    <button class="warn" id="flood">Banjir sampah</button>
+    <button class="pri" id="clean">Jalankan cleanup</button>
+  </div>
+  <div class="btns">
+    <button id="play">Jeda</button>
+    <button id="reset">Ulang</button>
+  </div>
+</section>
+
+<section class="panel" id="right" aria-label="Kesehatan sungai">
+  <h2>Indeks Kesehatan Sungai</h2>
+  <div class="iks"><span class="big" id="iks">–</span><span class="pill" id="pill">–</span></div>
+  <p id="msg"></p>
+  <canvas id="chart" aria-label="Grafik ikan, plankton, mikroplastik, dan sampah terhadap waktu"></canvas>
+  <div class="yr"><span>30 tahun terakhir</span><span id="yr">Tahun 0</span></div>
+</section>
+
+<p id="note">Prototipe arah visual. Model lima persamaan sudah berjalan, tetapi nilai parameternya masih ilustratif dan belum dikalibrasi dengan data Citarum.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toFixed(2).replace('.',',');
+
+/* ---------- Model ---------- */
+const K={kap:.3,dW:.2,dM:.25,rho:.15,r:1.5,Kc:1,th:.8,a:1.6,h1:.6,e1:.6,b:1.6,h2:.6,mZ:.15,mF:.06,e2:.5,uZ:.4,cF:.5};
+const S0=[0.6,0.45,0.75,0.4,0.22];
+let st=S0.slice(),simT=0,playing=true,hist=[];
+const P={s:.3,g:.3,L:1,mu:.3};
+let flux={wm:0,pz:0,zf:0,mz:0,mf:0};
+function deriv(x){const[W,M,Pp,Z,F]=x;const g1=K.a*Pp*Z/(1+K.a*K.h1*Pp),g2=K.b*Z*F/(1+K.b*K.h2*Z);
+ return[P.L*(1-P.s)-(P.g+K.kap+K.dW)*W,K.kap*W-(K.dM+K.rho)*M,K.r*Pp/(1+K.th*W)*(1-Pp/K.Kc)-g1,K.e1*g1-g2-(K.mZ+K.uZ*P.mu*M)*Z,K.e2*g2-(K.mF+P.mu*M)*F-K.cF*F*F]}
+function step(dt){const a=deriv(st),b=deriv(st.map((v,i)=>v+dt/2*a[i])),c=deriv(st.map((v,i)=>v+dt/2*b[i])),d=deriv(st.map((v,i)=>v+dt*c[i]));
+ st=st.map((v,i)=>Math.max(1e-5,v+dt/6*(a[i]+2*b[i]+2*c[i]+d[i])));}
+function calcFlux(){const[W,M,Pp,Z,F]=st;flux.wm=K.kap*W;flux.pz=K.a*Pp*Z/(1+K.a*K.h1*Pp);flux.zf=K.b*Z*F/(1+K.b*K.h2*Z);flux.mz=K.uZ*P.mu*M*Z;flux.mf=P.mu*M*F;}
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+function iks(){const[W,M,Pp,Z,F]=st;return Math.round(100*(.5*cl(F/.24)+.2*cl(Z/.4)+.3*(1-cl(M/1.5))));}
+
+/* ---------- UI ---------- */
+const sliders={s:v=>Math.round(v*100)+'%',g:v=>v<.15?'rendah':v<.6?'sedang':'tinggi',L:v=>v<.8?'jarang':v<1.4?'sedang':'padat',mu:v=>v<.25?'rendah':v<.45?'sedang':'tinggi'};
+for(const k in sliders){const el=$(k);const up=()=>{P[k]=+el.value;$('v'+k).textContent=sliders[k](P[k]);};el.addEventListener('input',up);up();}
+$('flood').onclick=()=>{st[0]+=2;};
+let boatBoost=0;
+$('clean').onclick=()=>{st[0]*=.3;boatBoost=3;};
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Jeda':'Lanjut';};
+$('reset').onclick=()=>{st=S0.slice();simT=0;hist=[];};
+$('xinfo').onclick=()=>{$('info').style.display='none';};
+
+/* ---------- Scene ---------- */
+const stage=$('stage'),cv=$('cv');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}catch(e){$('load').textContent='Perangkat ini tidak mendukung WebGL. Versi akhir akan menampilkan mode ringan 2D.';throw e;}
+const mobile=matchMedia('(max-width:860px)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,.5,1200);
+const camDir=new THREE.Vector3(-.16,.3,1).normalize();let touched=false;
+const controls=new THREE.OrbitControls(camera,cv);
+controls.target.set(2,1,-3);controls.enableDamping=true;controls.minDistance=18;controls.maxDistance=120;controls.maxPolarAngle=1.38;
+controls.autoRotate=false;controls.addEventListener('start',()=>{touched=true;});
+
+const C=h=>new THREE.Color(h);
+const skyTopGood=C('#3d9be9'),skyTopBad=C('#9fb0bb'),skyBotGood=C('#e4f5ff'),skyBotBad=C('#eceee6');
+const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+ uniforms:{top:{value:skyTopGood.clone()},bot:{value:skyBotGood.clone()}},
+ vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 p;void main(){float h=clamp(p.y*1.6+.08,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.8)),1.);}'}));
+scene.add(sky);
+scene.fog=new THREE.Fog(skyBotGood.clone(),120,420);
+scene.add(new THREE.HemisphereLight(0xeaf6ff,0x6f8f55,.7));
+const sun=new THREE.DirectionalLight(0xfff3df,1.25);sun.position.set(50,80,30);scene.add(sun);
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(14,16,12),new THREE.MeshBasicMaterial({color:0xfff6d6,fog:false}));sunDisc.position.set(260,190,-380);scene.add(sunDisc);
+
+const rc=x=>Math.sin(x*.03)*9+Math.sin(x*.013+1)*5;
+const drc=x=>.27*Math.cos(x*.03)+.065*Math.cos(x*.013+1);
+const RW=7;
+function H(x,z){const d=Math.abs(z-rc(x));if(d<RW)return -1.7*(1-(d/RW)**2);const e=d-RW;
+ let h=Math.pow(e*.12,1.25)+(Math.sin(x*.08)*Math.cos(z*.07)*1.4+Math.sin(x*.021+z*.033)*2.6)*Math.min(1,e/12);return Math.max(h,.03);}
+
+// terrain
+{const g=new THREE.PlaneGeometry(340,340,220,220);g.rotateX(-Math.PI/2);const pos=g.attributes.position,col=[];
+ const sand=C('#ecdcab'),bed=C('#cdbb8a'),g1=C('#a7cf7e'),g2=C('#5f9f4e'),g3=C('#b8c48f'),tmp=new THREE.Color();
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=H(x,z);pos.setY(i,h);
+  if(h<0)tmp.copy(bed);else if(h<.35)tmp.copy(sand);else{tmp.copy(g1).lerp(g2,cl(h/16));if(h>20)tmp.lerp(g3,cl((h-20)/10));tmp.offsetHSL(0,0,(Math.sin(x*.7)*Math.cos(z*.6))*.025);}
+  col.push(tmp.r,tmp.g,tmp.b);}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+ scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})));}
+// mountains
+{const m=new THREE.MeshLambertMaterial({color:0x8fb4cf,flatShading:true});
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2+.2,r=175+(i%3)*18,h=40+((i*37)%25);const c=new THREE.Mesh(new THREE.ConeGeometry(45+(i%4)*8,h,7),m);c.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);c.rotation.y=i;scene.add(c);}}
+
+// water
+const waterU={t:{value:0},turb:{value:.3},clear:{value:C('#29b6c9')},murky:{value:C('#a09868')},fogC:{value:skyBotGood.clone()}};
+{const g=new THREE.PlaneGeometry(340,340,1,1);g.rotateX(-Math.PI/2);
+ const w=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:waterU,
+ vertexShader:'varying vec3 wp;varying float dep;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;vec4 mv=viewMatrix*w;dep=-mv.z;gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform float t;uniform float turb;uniform vec3 clear;uniform vec3 murky;uniform vec3 fogC;varying vec3 wp;varying float dep;void main(){float w=sin(wp.x*.9-t*1.6)*.5+sin(wp.z*1.4+wp.x*.35+t*1.1)*.35+sin((wp.x+wp.z)*2.3-t*2.4)*.15;vec3 c=mix(clear,murky,turb);c=mix(c,vec3(1.),smoothstep(.62,.95,w)*.38*(1.-turb*.7));c=mix(c,c*1.12,smoothstep(.2,.6,w));float a=mix(.62,.93,turb);float f=smoothstep(120.,420.,dep);gl_FragColor=vec4(mix(c,fogC,f),a);}'}));
+ w.position.y=0;w.renderOrder=5;scene.add(w);}
+
+// trees
+{const n=520,trunk=new THREE.CylinderGeometry(.12,.16,.9,5);trunk.translate(0,.45,0);const crown=new THREE.ConeGeometry(.9,2.4,7);crown.translate(0,2,0);
+ const tm=new THREE.InstancedMesh(trunk,new THREE.MeshLambertMaterial({color:0x8a5a35}),n),cm=new THREE.InstancedMesh(crown,new THREE.MeshLambertMaterial({color:0xffffff}),n);
+ const o=new THREE.Object3D(),greens=['#3f8f3f','#5aa64a','#2f7f48','#78b553'];let k=0,tries=0;
+ while(k<n&&tries<6000){tries++;const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300,d=Math.abs(z-rc(x));if(d<RW+3.5||(d<RW+16&&Math.abs(x)<72&&Math.random()<.7)||(z>rc(x)&&d<RW+44&&x<70&&x>-90)||(z>rc(x)+20&&x>-90&&x<80&&Math.random()<.85))continue;
+  o.position.set(x,H(x,z)-.1,z);const s=.8+Math.random()*.9;o.scale.set(s,s*(.9+Math.random()*.5),s);o.rotation.y=Math.random()*6;o.updateMatrix();tm.setMatrixAt(k,o.matrix);cm.setMatrixAt(k,o.matrix);cm.setColorAt(k,C(greens[k%4]));k++;}
+ tm.count=cm.count=k;scene.add(tm,cm);}
+
+// houses + bins
+const bins=[];
+{const body=new THREE.BoxGeometry(1.7,1.1,1.3),roof=new THREE.ConeGeometry(1.3,.95,4);roof.rotateY(Math.PI/4);
+ const walls=['#fff8ec','#fdf1d8','#ffffff','#f3f7fb'],roofs=['#e0663b','#d9532e','#e88a3a','#c94f3d'];
+ const binM=new THREE.MeshLambertMaterial({color:0x2fa84f}),binG=new THREE.BoxGeometry(.4,.55,.4);
+ for(let i=0;i<30;i++){const x=-70+i*4.8+Math.sin(i*7)*1.2,side=i%2?1:-1,z=rc(x)+side*(RW+4+((i*13)%5)),y=H(x,z);
+  const hb=new THREE.Mesh(body,new THREE.MeshLambertMaterial({color:C(walls[i%4])}));hb.position.set(x,y+.55,z);hb.rotation.y=Math.atan(drc(x));
+  const hr=new THREE.Mesh(roof,new THREE.MeshLambertMaterial({color:C(roofs[i%4])}));hr.position.set(x,y+1.55,z);hr.rotation.y=hb.rotation.y;
+  const b=new THREE.Mesh(binG,binM);b.position.set(x+1.3,H(x+1.3,z-side*1.2)+.28,z-side*1.2);scene.add(hb,hr,b);bins.push({m:b,o:(i*0.618)%1});}}
+
+// fish geometry
+const fishGeo=(()=>{const b=new THREE.SphereGeometry(.5,12,8);b.scale(1,.38,.26);const t=new THREE.ConeGeometry(.24,.42,4);t.rotateZ(Math.PI/2);t.scale(1,1,.3);t.translate(-.66,0,0);return THREE.BufferGeometryUtils.mergeBufferGeometries([b,t]);})();
+const FMAX=150,fish=new THREE.InstancedMesh(fishGeo,new THREE.MeshStandardMaterial({roughness:.45,metalness:.25}),FMAX);
+const fd=[];const fcol=['#ff8a3d','#f4b400','#9aa9a0','#7f9a7c','#ff6f3c'];
+for(let i=0;i<FMAX;i++){fd.push({x:(Math.random()-.5)*140,u:(Math.random()-.5)*1.5,y:-.45-Math.random()*.7,v:(Math.random()<.5?-1:1)*(1.2+Math.random()*1.6),ph:Math.random()*6,s:.7+Math.random()*.6});fish.setColorAt(i,C(fcol[i%5]));}
+fish.renderOrder=1;scene.add(fish);
+
+// trash
+const TMAX=110,bottle=new THREE.CylinderGeometry(.13,.13,.55,8);bottle.rotateZ(Math.PI/2);
+const bag=new THREE.BoxGeometry(.55,.06,.42);
+const tr1=new THREE.InstancedMesh(bottle,new THREE.MeshStandardMaterial({roughness:.3}),TMAX),tr2=new THREE.InstancedMesh(bag,new THREE.MeshLambertMaterial(),TMAX);
+const td=[],tcol=['#ffffff','#8fd0ff','#2f8fe8','#ffd166','#ff6b6b','#f6f6f6'];
+for(let i=0;i<TMAX;i++){td.push({x:(Math.random()-.5)*140,u:(Math.random()-.5)*1.6,v:.6+Math.random()*.9,ph:Math.random()*6,r:Math.random()*6});tr1.setColorAt(i,C(tcol[i%6]));tr2.setColorAt(i,C(tcol[(i+2)%6]));}
+scene.add(tr1,tr2);
+
+// particles in water
+function cloud(n,color,size){const g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){const x=(Math.random()-.5)*140,u=(Math.random()-.5)*1.7;p[i*3]=x;p[i*3+1]=-.15-Math.random()*1.2;p[i*3+2]=rc(x)+u*RW*.85;}
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color,size,sizeAttenuation:true,transparent:true,opacity:.9,depthWrite:false}));m.renderOrder=2;scene.add(m);return m;}
+const plank=cloud(2200,0x37c24e,.16),zoo=cloud(900,0xff9f43,.2),micro=cloud(2600,0xff4f8b,.13);
+
+// boats
+function boat(){const g=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(2.4,.5,1.1),new THREE.MeshLambertMaterial({color:0xf4b400}));hull.position.y=.15;
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.8),new THREE.MeshLambertMaterial({color:0xffffff}));cab.position.set(-.3,.7,0);
+ const net=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,6,16),new THREE.MeshLambertMaterial({color:0x2fa84f}));net.position.set(1.5,.2,0);net.rotation.y=Math.PI/2;
+ g.add(hull,cab,net);scene.add(g);return g;}
+const boats=[boat(),boat()],bx=[-50,10];
+
+// stations
+const STN=[
+ {k:'W',n:'Sampah makro',c:0x2f8fe8,x:-22,o:-2.4,max:3,txt:'Masuk dari permukiman (Λ), dikurangi pemilahan σ dan cleanup γ, terbawa arus, lalu pecah menjadi mikroplastik dengan laju κW. Sampah juga membuat air keruh sehingga fitoplankton tumbuh lebih lambat.'},
+ {k:'M',n:'Mikroplastik',c:0xe64980,x:-11,o:2.4,max:2.2,txt:'Terbentuk dari fragmentasi sampah plastik. Menambah kematian zooplankton dan ikan sebesar μM. Inilah jalur yang paling sulit dibersihkan setelah terlanjur terbentuk.'},
+ {k:'P',n:'Fitoplankton',c:0x2fa84f,x:0,o:-2.4,max:1,txt:'Produsen di dasar rantai makanan. Tumbuh logistik dengan laju r/(1+θW): makin banyak sampah, makin keruh air, makin lambat tumbuhnya.'},
+ {k:'Z',n:'Zooplankton',c:0xff8a3d,x:11,o:2.4,max:.6,txt:'Memakan fitoplankton (respons fungsional Holling tipe II), dimakan ikan, dan mati lebih cepat saat mikroplastik tinggi.'},
+ {k:'F',n:'Ikan',c:0xf4b400,x:22,o:-2.4,max:.25,txt:'Pemangsa puncak. Populasi bertahan hanya jika energi dari zooplankton melebihi kematian alami ditambah dampak mikroplastik μM. Di bawah ambang itu ikan punah.'}];
+const idx={W:0,M:1,P:2,Z:3,F:4};
+const labelsEl=$('labels'),clickables=[];
+STN.forEach((s,i)=>{const g=new THREE.Group();const z=rc(s.x)+s.o;g.position.set(s.x,0,z);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,.5,40),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}));base.position.y=.2;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.4,.13,10,48),new THREE.MeshStandardMaterial({color:s.c,emissive:s.c,emissiveIntensity:.35}));ring.rotation.x=Math.PI/2;ring.position.y=.45;
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.2,6),new THREE.MeshLambertMaterial({color:0xcfd8dc}));mast.position.y=1.9;
+ const bea=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshStandardMaterial({color:s.c,emissive:s.c,emissiveIntensity:.8}));bea.position.y=3.6;
+ const icon=new THREE.Group();icon.position.y=1.1;
+ if(s.k==='W'){const a=new THREE.Mesh(bottle,new THREE.MeshStandardMaterial({color:0x8fd0ff,roughness:.2}));a.scale.setScalar(2.2);a.rotation.y=.6;const b=new THREE.Mesh(bag,new THREE.MeshLambertMaterial({color:0xff6b6b}));b.scale.setScalar(2);b.position.set(.2,-.3,.3);icon.add(a,b);}
+ if(s.k==='M'){for(let j=0;j<16;j++){const c=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshLambertMaterial({color:j%2?0xff4f8b:0xffffff}));c.position.set(Math.cos(j)*.6,Math.sin(j*2.3)*.4,Math.sin(j)*.6);icon.add(c);}}
+ if(s.k==='P'){for(let j=0;j<9;j++){const c=new THREE.Mesh(new THREE.SphereGeometry(.22+(j%3)*.06,10,8),new THREE.MeshLambertMaterial({color:j%2?0x37c24e:0x8be36a}));c.position.set(Math.cos(j*1.7)*.5,Math.sin(j*1.1)*.35,Math.sin(j*1.7)*.5);icon.add(c);}}
+ if(s.k==='Z'){for(let j=0;j<7;j++){const c=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),new THREE.MeshLambertMaterial({color:0xff9f43}));c.scale.set(1,.7,.7);c.position.set(Math.cos(j*.9)*.5,Math.sin(j*1.9)*.3,Math.sin(j*.9)*.5);icon.add(c);}}
+ if(s.k==='F'){const f=new THREE.Mesh(fishGeo,new THREE.MeshStandardMaterial({color:0xff8a3d,roughness:.4,metalness:.3}));f.scale.setScalar(2);icon.add(f);}
+ g.add(base,ring,mast,bea,icon);scene.add(g);s.g=g;s.icon=icon;s.bea=bea;s.ph=i*1.3;
+ [base,ring,bea,mast].forEach(m=>{m.userData.st=i;clickables.push(m);});
+ const el=document.createElement('div');el.className='lab';el.innerHTML='<b></b><span></span><i><s></s></i>';labelsEl.appendChild(el);s.el=el;
+ el.querySelector('b').textContent=s.n;el.querySelector('s').style.background='#'+s.c.toString(16).padStart(6,'0');});
+
+// links (terms of the equations) as tubes with moving pulses
+const LINKS=[['W','M','wm',0xe64980],['P','Z','pz',0x2fa84f],['Z','F','zf',0xff8a3d],['M','Z','mz',0xe64980],['M','F','mf',0xe64980]];
+const links=LINKS.map(([a,b,f,c],j)=>{const A=STN[idx[a]].g.position,B=STN[idx[b]].g.position;const mid=A.clone().add(B).multiplyScalar(.5);mid.y=4+(j>2?3+j:0);
+ const s0=A.clone();s0.y=3.6;const s1=B.clone();s1.y=3.6;const cur=new THREE.QuadraticBezierCurve3(s0,mid,s1);
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(cur,48,.05,6),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.45}));scene.add(tube);
+ const ps=[];for(let k=0;k<4;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:c}));scene.add(p);ps.push({m:p,u:k/4});}
+ return{cur,ps,f};});
+
+/* ---------- interaction ---------- */
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();
+ mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,camera);const h=ray.intersectObjects(clickables)[0];
+ if(h){const s=STN[h.object.userData.st];$('ih').textContent=s.n;$('ip').textContent=s.txt;$('info').style.display='block';controls.autoRotate=false;}});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+ if(!touched){const wide=w>860;const vis=wide?(w-660)/w:1;const need=wide?54:52;const hf=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);const d=Math.min(150,need/(2*Math.tan(hf*vis/2))*1.05);
+  camera.position.copy(controls.target).addScaledVector(camDir,d);camera.setViewOffset(w,h,0,-h*.1,w,h);}
+ camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+/* ---------- chart ---------- */
+const ch=$('chart'),cx=ch.getContext('2d');
+const SER=[['Ikan',4,.25,'#ff8a3d'],['Fitoplankton',2,1,'#2fa84f'],['Mikroplastik',1,2.2,'#e64980'],['Sampah',0,3,'#2f8fe8']];
+function drawChart(){const w=ch.clientWidth,h=ch.clientHeight,d=Math.min(devicePixelRatio,2);if(ch.width!==w*d){ch.width=w*d;ch.height=h*d;}
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);cx.strokeStyle='#e3edf2';cx.lineWidth=1;for(let i=0;i<=4;i++){cx.beginPath();cx.moveTo(0,4+i*(h-8)/4);cx.lineTo(w-78,4+i*(h-8)/4);cx.stroke();}
+ if(hist.length<2)return;const pw=w-80;const used=[];
+ SER.forEach(([n,k,mx,c])=>{cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();hist.forEach((s,i)=>{const x=i/(Math.max(hist.length,60)-1)*pw,y=h-4-cl(s[k]/mx)*(h-8);i?cx.lineTo(x,y):cx.moveTo(x,y);});cx.stroke();
+  const last=hist[hist.length-1],ly=h-4-cl(last[k]/mx)*(h-8);cx.fillStyle=c;cx.font='600 11px "Plus Jakarta Sans",sans-serif';let yy=cl(ly+4,10,h-2);while(used.some(u=>Math.abs(u-yy)<11))yy+=11;used.push(yy);cx.fillText(n,(hist.length-1)/(Math.max(hist.length,60)-1)*pw+4,yy);});}
+
+/* ---------- loop ---------- */
+const o=new THREE.Object3D(),v3=new THREE.Vector3(),cS=new THREE.Color(),cB=new THREE.Color();
+let last=performance.now(),acc=0,labT=0;
+$('load').remove();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ if(playing){const sd=dt*.9;let n=Math.ceil(sd/.01);for(let i=0;i<n;i++)step(sd/n);simT+=sd;acc+=sd;if(acc>.1){acc=0;hist.push(st.slice());if(hist.length>300)hist.shift();}}
+ calcFlux();const[W,M,Pp,Z,F]=st,I=iks(),hq=I/100,turb=cl(W/3*.6+M/2.2*.4);
+ // sky / water
+ sky.material.uniforms.top.value.copy(skyTopBad).lerp(skyTopGood,hq);cB.copy(skyBotBad).lerp(skyBotGood,hq);sky.material.uniforms.bot.value.copy(cB);scene.fog.color.copy(cB);waterU.fogC.value.copy(cB);
+ waterU.t.value=t;waterU.turb.value+= (turb-waterU.turb.value)*.05;sun.intensity=.75+.3*hq;
+ // fish
+ const fn=Math.round(FMAX*cl(F/.24));fish.count=fn;
+ for(let i=0;i<fn;i++){const f=fd[i];if(playing)f.x+=f.v*dt;if(f.x>70)f.x=-70;if(f.x<-70)f.x=70;const z=rc(f.x)+f.u*RW*.6+Math.sin(t*.7+f.ph)*.6;
+  o.position.set(f.x,f.y+Math.sin(t*2+f.ph)*.08,z);o.rotation.set(0,-Math.atan(drc(f.x))+(f.v<0?Math.PI:0)+Math.sin(t*6+f.ph)*.18,0);o.scale.setScalar(f.s);o.updateMatrix();fish.setMatrixAt(i,o.matrix);}
+ fish.instanceMatrix.needsUpdate=true;
+ // trash
+ const tn=Math.round(TMAX*cl(W/2.6));tr1.count=tr2.count=tn;
+ for(let i=0;i<tn;i++){const d=td[i];if(playing)d.x+=d.v*dt;if(d.x>70)d.x=-70;const z=rc(d.x)+d.u*RW*.6;
+  o.position.set(d.x,.05+Math.sin(t*1.5+d.ph)*.05,z);o.rotation.set(Math.sin(t+d.ph)*.15,d.r+t*.2,0);o.scale.setScalar(1);o.updateMatrix();tr1.setMatrixAt(i,o.matrix);
+  o.position.set(d.x+3.1,.04,rc(d.x+3.1)-d.u*RW*.5);o.updateMatrix();tr2.setMatrixAt(i,o.matrix);}
+ tr1.instanceMatrix.needsUpdate=tr2.instanceMatrix.needsUpdate=true;
+ // particles
+ plank.geometry.setDrawRange(0,Math.round(2200*cl(Pp)));zoo.geometry.setDrawRange(0,Math.round(900*cl(Z/.5)));micro.geometry.setDrawRange(0,Math.round(2600*cl(M/2)));
+ plank.position.x=Math.sin(t*.2)*.6;micro.position.x=(t*.4)%2;zoo.position.y=Math.sin(t*.8)*.1;
+ // bins = sorting
+ bins.forEach(b=>{b.m.visible=b.o<P.s;});
+ // boats = cleanup
+ boatBoost=Math.max(0,boatBoost-dt);
+ boats.forEach((b,i)=>{const on=P.g>.05&&(i===0||P.g>.7||boatBoost>0);b.visible=on;if(!on)return;if(playing)bx[i]+=(2+P.g*6+boatBoost*4)*dt;if(bx[i]>70)bx[i]=-70;
+  const x=bx[i];b.position.set(x,Math.sin(t*2+i)*.05,rc(x)+(i?3:-3.5));b.rotation.y=-Math.atan(drc(x));});
+ // stations
+ STN.forEach(s=>{const val=st[idx[s.k]];s.g.position.y=Math.sin(t*1.2+s.ph)*.12;s.icon.rotation.y=t*.6;s.icon.scale.setScalar(.6+.8*cl(val/s.max));s.bea.material.emissiveIntensity=.5+.4*Math.sin(t*3+s.ph);});
+ // pulses speed by flux
+ links.forEach(L=>{const sp=.08+Math.min(1.2,flux[L.f]*2.5);L.ps.forEach(p=>{if(playing)p.u=(p.u+sp*dt)%1;p.m.position.copy(L.cur.getPoint(p.u));p.m.scale.setScalar(.6+Math.min(1.4,flux[L.f]*4));});});
+ controls.update();renderer.render(scene,camera);
+ // labels
+ const r=cv.getBoundingClientRect();
+ STN.forEach((s,i)=>{v3.copy(s.g.position);v3.y+=i%2?6.4:4.3;v3.project(camera);const el=s.el;
+  if(v3.z>1){el.style.display='none';return;}el.style.display='block';el.style.left=((v3.x+1)/2*r.width)+'px';el.style.top=((1-v3.y)/2*r.height)+'px';});
+ labT+=dt;if(labT>.15){labT=0;
+  STN.forEach(s=>{const val=st[idx[s.k]];s.el.querySelector('span').textContent=fmt(val);s.el.querySelector('s').style.width=(cl(val/s.max)*100)+'%';});
+  $('iks').textContent=I;const pill=$('pill');
+  if(I>=70){pill.textContent='Sehat';pill.style.background='#d8f3df';pill.style.color='#1c7a37';}
+  else if(I>=40){pill.textContent='Tertekan';pill.style.background='#fff1c7';pill.style.color='#8a6200';}
+  else{pill.textContent='Kritis';pill.style.background='#ffd9df';pill.style.color='#a8173a';}
+  $('msg').textContent=F<.01?'Ikan hampir hilang: mikroplastik melewati ambang yang bisa ditahan populasi ikan. Coba naikkan pemilahan di atas 60%.':
+   I>=70?'Sungai sehat: rantai makanan lengkap dan sampah terkendali.':
+   W>1.2?'Sampah menumpuk dan air makin keruh. Tambah pemilahan atau cleanup.':'Ekosistem tertekan: ikan mulai berkurang karena mikroplastik.';
+  $('yr').textContent='Tahun '+Math.floor(simT);drawChart();}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
